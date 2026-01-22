@@ -47,7 +47,8 @@ from telegram.ext import (
     MessageHandler,
     filters,
 )
-
+from telegram import MenuButtonWebApp, WebAppInfo
+from telegram.ext import CommandHandler
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 
@@ -232,6 +233,23 @@ from datetime import datetime
 def load_categories() -> list[str]:
     rows = read_products_from_sheets()
     return sorted({r["category"] for r in rows if r["available"]})
+
+# -------------------------
+# VUE
+# -------------------------
+
+async def set_menu_button(update, context):
+    await context.bot.set_chat_menu_button(
+        chat_id=update.effective_chat.id,
+        menu_button=MenuButtonWebApp(
+            text="Открыть приложение",
+            web_app=WebAppInfo(
+                url="https://vue-telegram-webapp-production.up.railway.app"
+            ),
+        ),
+    )
+
+    await update.message.reply_text("Приложение подключено")
 
 # -------------------------
 # helpers: cart text
@@ -2127,6 +2145,8 @@ def main():
 
     # -------- CALLBACKS (ВСЕ КНОПКИ) --------
     
+    application.add_handler(CommandHandler("app", set_menu_button))
+
     app.add_handler(
         MessageHandler(
             (filters.PHOTO | filters.Document.IMAGE)
