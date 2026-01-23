@@ -2145,7 +2145,7 @@ def main():
 
     # -------- CALLBACKS (ВСЕ КНОПКИ) --------
     
-    application.add_handler(CommandHandler("app", set_menu_button))
+    app.add_handler(CommandHandler("app", set_menu_button))
 
     app.add_handler(
         MessageHandler(
